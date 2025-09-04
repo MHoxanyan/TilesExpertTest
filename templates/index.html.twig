@@ -1,0 +1,57 @@
+{% extends 'base.html.twig' %}
+
+{% block body %}
+    <!-- Форма -->
+    <form id="imgForm" class="row g-3 mb-4">
+        <div class="col-md-4">
+            <input type="text" name="url" class="form-control" placeholder="Ссылка на страницу" required>
+        </div>
+        <div class="col-md-2">
+            <input type="number" name="min_width" class="form-control" placeholder="Мин. ширина" required>
+        </div>
+        <div class="col-md-2">
+            <input type="number" name="min_height" class="form-control" placeholder="Мин. высота" required>
+        </div>
+        <div class="col-md-3">
+            <input type="text" name="title" class="form-control" placeholder="Ваш текст" required>
+        </div>
+        <div class="col-md-1">
+            <button type="submit" class="btn btn-primary w-100">Загрузить</button>
+        </div>
+    </form>
+
+    <div id="gallery" class="row g-3">
+        {% for image in images %}
+            <div class="col-md-3 text-center">
+                <img src="{{ image.path }}" class="img-thumbnail" alt="">
+                <p>{{ image.title }}</p>
+            </div>
+        {% else %}
+            <p class="text-muted" id="no-content">Картинок пока нет...</p>
+        {% endfor %}
+    </div>
+{% endblock %}
+
+{% block javascripts %}
+        <script>
+            $("#imgForm").on("submit", function(e){
+            e.preventDefault();
+
+            $.post("{{ path('store_image') }}", $(this).serialize(), function(data){
+            console.log(data);
+            if(data.success) {
+            const img = data.image;
+            $("#gallery").prepend(
+            `<div class="col-md-3 text-center">
+                        <img src="${img.path}" class="img-thumbnail" alt="">
+                        <p>${img.title}</p>
+                    </div>`
+            );
+            $('#no-content').hide();
+        } else {
+            alert("Ошибка при загрузке картинки");
+        }
+        }, "json");
+        });
+    </script>
+{% endblock %}
